@@ -1,0 +1,28 @@
+[build]
+  publish = "."
+  command = "npm run build"
+
+[[redirects]]
+  from = "/experience/:slug"
+  to = "/experience/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/experience/:slug/"
+  to = "/experience/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/assets/*"
+  to = "/public/assets/:splat"
+  status = 200

@@ -140,8 +140,23 @@ test('serves dedicated /experience/:slug showcase page, new JS modules, artwork,
       body: JSON.stringify({ filename: 'test.png', mimeType: 'image/png', dataBase64: 'AAAA' }),
     });
     assert.equal(unauthUpload.status, 401);
+
+    const blockedNetlify = await fetch(`${srv.baseUrl}/netlify.toml`);
+    assert.equal(blockedNetlify.status, 404);
   } finally {
     await srv.close();
+  }
+});
+
+test('mirrors logo, hero portrait, and CV into root /assets/aistudio for static hosts like Netlify', async () => {
+  const fs = await import('node:fs');
+  for (const relPath of [
+    'assets/aistudio/logo_9fd1404d.png',
+    'assets/aistudio/image_29c9d50c.png',
+    'assets/aistudio/Rahad_Ahmed_Emon_Refined_CV_615e769a.pdf',
+    'netlify.toml',
+  ]) {
+    assert.equal(fs.existsSync(relPath), true, `expected ${relPath} to exist for static Netlify hosting`);
   }
 });
 

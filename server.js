@@ -122,6 +122,7 @@ const BLOCKED_EXACT = new Set([
   '/firebase-blueprint.json',
   '/security_spec.md',
   '/eslint.config.mjs',
+  '/netlify.toml',
 ]);
 
 const FALLBACK_IMAGES = {
