@@ -1,0 +1,457 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration and section visibility toggles for the live portfolio.",
+      "type": "object",
+      "properties": {
+        "siteTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "cvPdfUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "footerCopyright": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "footerSubtitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "showHero": { "type": "boolean" },
+        "showAbout": { "type": "boolean" },
+        "showExperience": { "type": "boolean" },
+        "showSkills": { "type": "boolean" },
+        "showProjects": { "type": "boolean" },
+        "showEducation": { "type": "boolean" },
+        "showLanguages": { "type": "boolean" },
+        "showInterests": { "type": "boolean" },
+        "showContact": { "type": "boolean" },
+        "showSocialLinks": { "type": "boolean" },
+        "showTerminalLink": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteTitle",
+        "logoUrl",
+        "cvPdfUrl",
+        "footerCopyright",
+        "footerSubtitle",
+        "showHero",
+        "showAbout",
+        "showExperience",
+        "showSkills",
+        "showProjects",
+        "showEducation",
+        "showLanguages",
+        "showInterests",
+        "showContact",
+        "showSocialLinks",
+        "showTerminalLink",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "HeroContent": {
+      "title": "HeroContent",
+      "description": "Hero section content including headline, bio, portrait, badge, and tech chips.",
+      "type": "object",
+      "properties": {
+        "greeting": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "photoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "photoBadge": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ctaText": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cvLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "techBadges": { "type": "array", "description": "Up to 12 tech badge objects { icon, label }" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "greeting",
+        "headline",
+        "description",
+        "photoUrl",
+        "photoBadge",
+        "ctaText",
+        "cvLabel",
+        "techBadges",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "AboutContent": {
+      "title": "AboutContent",
+      "description": "About section heading and structured summary paragraphs.",
+      "type": "object",
+      "properties": {
+        "sectionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "paragraphs": { "type": "array", "description": "Up to 6 paragraph strings" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionTitle", "paragraphs", "isActive", "updatedAt"]
+    },
+    "ContactContent": {
+      "title": "ContactContent",
+      "description": "Public contact section heading, channels, and location note.",
+      "type": "object",
+      "properties": {
+        "sectionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "cvButtonLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "locationNote": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sectionTitle",
+        "subtitle",
+        "email",
+        "phone",
+        "cvButtonLabel",
+        "locationNote",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "ExperienceItem": {
+      "title": "ExperienceItem",
+      "description": "Leadership, campus club, or work experience entry.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mapCity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "role",
+        "organization",
+        "period",
+        "description",
+        "location",
+        "mapCity",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkillCategory": {
+      "title": "SkillCategory",
+      "description": "Grouped technical or digital skill category card.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "skills": { "type": "array", "description": "Up to 20 skill label strings" },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "icon",
+        "skills",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Selected portfolio project card.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "tags": { "type": "array", "description": "Up to 12 tag strings" },
+        "url": { "type": "string", "maxLength": 500 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "tags",
+        "url",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EducationItem": {
+      "title": "EducationItem",
+      "description": "Academic degree or certificate entry.",
+      "type": "object",
+      "properties": {
+        "degree": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "degree",
+        "institution",
+        "details",
+        "year",
+        "location",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LanguageItem": {
+      "title": "LanguageItem",
+      "description": "Spoken/written language proficiency entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "proficiency": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "proficiency",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterestItem": {
+      "title": "InterestItem",
+      "description": "Personal or professional interest entry.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "label",
+        "icon",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SocialLink": {
+      "title": "SocialLink",
+      "description": "External social or profile link displayed in Hero, Contact, and Footer.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "placement": { "type": "string", "enum": ["all", "hero-footer", "contact"] },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "platform",
+        "label",
+        "url",
+        "icon",
+        "placement",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExperienceLocation": {
+      "title": "ExperienceLocation",
+      "description": "Level 1 Place/Location grouping organizations (e.g., Metropolitan University, Sylhet, Lalabazar).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "subtitle", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "OrganizationItem": {
+      "title": "OrganizationItem",
+      "description": "Level 2 Parent Organization linked to a location, with role progression timeline and impact metrics.",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "logo": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "currentRole": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "startDate": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "endDate": { "type": "string", "maxLength": 60 },
+        "isCurrentlyActive": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "responsibilities": { "type": "array", "description": "Up to 12 responsibility bullet strings" },
+        "roleTimeline": { "type": "array", "description": "Up to 12 chronological role progression entries { roleTitle, startDate, endDate, description }" },
+        "impactMetrics": { "type": "array", "description": "Up to 4 impact metric pairs { label, value }" },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "locationId",
+        "name",
+        "slug",
+        "logo",
+        "currentRole",
+        "startDate",
+        "endDate",
+        "isCurrentlyActive",
+        "summary",
+        "responsibilities",
+        "roleTimeline",
+        "impactMetrics",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrgActivityItem": {
+      "title": "OrgActivityItem",
+      "description": "Level 3 Child Activity, Event, or Design Sample linked to a parent organization.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "itemType": {
+          "type": "string",
+          "enum": ["Design Sample", "Event / Camp", "Course / Training", "Achievement / Award"]
+        },
+        "date": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "images": { "type": "array", "description": "Up to 8 image objects { url, caption }" },
+        "toolsAndSkills": { "type": "array", "description": "Up to 15 skill/tool tag strings" },
+        "liveLink": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "organizationId",
+        "title",
+        "itemType",
+        "date",
+        "description",
+        "images",
+        "toolsAndSkills",
+        "liveLink",
+        "isFeatured",
+        "order",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton site settings and section visibility flags (docId: main)."
+    },
+    "/hero_content/{docId}": {
+      "schema": { "$ref": "#/entities/HeroContent" },
+      "description": "Singleton hero content configuration (docId: main)."
+    },
+    "/about_content/{docId}": {
+      "schema": { "$ref": "#/entities/AboutContent" },
+      "description": "Singleton about summary content (docId: main)."
+    },
+    "/contact_content/{docId}": {
+      "schema": { "$ref": "#/entities/ContactContent" },
+      "description": "Singleton public contact details (docId: main)."
+    },
+    "/experiences/{itemId}": {
+      "schema": { "$ref": "#/entities/ExperienceItem" },
+      "description": "Legacy Experience & Leadership timeline items."
+    },
+    "/experience_locations/{locationId}": {
+      "schema": { "$ref": "#/entities/ExperienceLocation" },
+      "description": "Level 1 Experience locations/places for filtering organizations."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/OrganizationItem" },
+      "description": "Level 2 Parent organizations with role progression timelines and impact metrics."
+    },
+    "/org_activities/{itemId}": {
+      "schema": { "$ref": "#/entities/OrgActivityItem" },
+      "description": "Level 3 Child work samples, events, trainings, and awards under an organization."
+    },
+    "/skill_categories/{itemId}": {
+      "schema": { "$ref": "#/entities/SkillCategory" },
+      "description": "Technical & Digital Skills category cards."
+    },
+    "/projects/{itemId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Selected portfolio projects."
+    },
+    "/education/{itemId}": {
+      "schema": { "$ref": "#/entities/EducationItem" },
+      "description": "Academic education records."
+    },
+    "/languages/{itemId}": {
+      "schema": { "$ref": "#/entities/LanguageItem" },
+      "description": "Spoken and written language proficiencies."
+    },
+    "/interests/{itemId}": {
+      "schema": { "$ref": "#/entities/InterestItem" },
+      "description": "Personal and technical interests."
+    },
+    "/social_links/{itemId}": {
+      "schema": { "$ref": "#/entities/SocialLink" },
+      "description": "External social and profile links rendered across Hero, Contact, and Footer."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC registry; only existing admins can read or manage."
+    }
+  }
+}

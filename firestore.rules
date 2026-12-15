@@ -1,0 +1,648 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen && val.matches('^[a-z0-9-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'rahadahmedemon11@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 240));
+    }
+
+    function isBoundedBadgeList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (
+        arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['icon', 'label']) &&
+          arr[0].keys().hasOnly(['icon', 'label']) &&
+          isStringInRange(arr[0].icon, 1, 60) &&
+          isStringInRange(arr[0].label, 1, 60)
+        )
+      );
+    }
+
+    function isBoundedRoleTimeline(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (
+        arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['roleTitle', 'startDate', 'endDate', 'description']) &&
+          arr[0].keys().hasOnly(['roleTitle', 'startDate', 'endDate', 'description']) &&
+          isStringInRange(arr[0].roleTitle, 1, 120) &&
+          isStringInRange(arr[0].startDate, 1, 60) &&
+          isOptionalString(arr[0].endDate, 60) &&
+          isOptionalString(arr[0].description, 400)
+        )
+      );
+    }
+
+    function isBoundedImpactMetrics(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (
+        arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['label', 'value']) &&
+          arr[0].keys().hasOnly(['label', 'value']) &&
+          isStringInRange(arr[0].label, 1, 60) &&
+          isStringInRange(arr[0].value, 1, 40)
+        )
+      );
+    }
+
+    function isBoundedImageList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (
+        arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['url', 'caption']) &&
+          arr[0].keys().hasOnly(['url', 'caption']) &&
+          isStringInRange(arr[0].url, 1, 500) &&
+          isOptionalString(arr[0].caption, 200)
+        )
+      );
+    }
+
+    function isOrderNumber(val) {
+      return val is number && val >= 0 && val <= 10000;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Synced verbatim with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'siteTitle', 'logoUrl', 'cvPdfUrl', 'footerCopyright', 'footerSubtitle',
+        'showHero', 'showAbout', 'showExperience', 'showSkills', 'showProjects',
+        'showEducation', 'showLanguages', 'showInterests', 'showContact',
+        'showSocialLinks', 'showTerminalLink', 'isActive', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'siteTitle', 'logoUrl', 'cvPdfUrl', 'footerCopyright', 'footerSubtitle',
+        'showHero', 'showAbout', 'showExperience', 'showSkills', 'showProjects',
+        'showEducation', 'showLanguages', 'showInterests', 'showContact',
+        'showSocialLinks', 'showTerminalLink', 'isActive', 'updatedAt'
+      ]) &&
+      isStringInRange(data.siteTitle, 1, 140) &&
+      isStringInRange(data.logoUrl, 1, 500) &&
+      isStringInRange(data.cvPdfUrl, 1, 500) &&
+      isStringInRange(data.footerCopyright, 1, 160) &&
+      isStringInRange(data.footerSubtitle, 1, 160) &&
+      data.showHero is bool &&
+      data.showAbout is bool &&
+      data.showExperience is bool &&
+      data.showSkills is bool &&
+      data.showProjects is bool &&
+      data.showEducation is bool &&
+      data.showLanguages is bool &&
+      data.showInterests is bool &&
+      data.showContact is bool &&
+      data.showSocialLinks is bool &&
+      data.showTerminalLink is bool &&
+      data.isActive is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidHeroContent(data) {
+      return data.keys().hasAll([
+        'greeting', 'headline', 'description', 'photoUrl', 'photoBadge',
+        'ctaText', 'cvLabel', 'techBadges', 'isActive', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'greeting', 'headline', 'description', 'photoUrl', 'photoBadge',
+        'ctaText', 'cvLabel', 'techBadges', 'isActive', 'updatedAt'
+      ]) &&
+      isStringInRange(data.greeting, 1, 80) &&
+      isStringInRange(data.headline, 1, 120) &&
+      isStringInRange(data.description, 1, 600) &&
+      isStringInRange(data.photoUrl, 1, 500) &&
+      isStringInRange(data.photoBadge, 1, 80) &&
+      isStringInRange(data.ctaText, 1, 60) &&
+      isStringInRange(data.cvLabel, 1, 60) &&
+      isBoundedBadgeList(data.techBadges, 12) &&
+      data.isActive is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAboutContent(data) {
+      return data.keys().hasAll(['sectionTitle', 'paragraphs', 'isActive', 'updatedAt']) &&
+      data.keys().hasOnly(['sectionTitle', 'paragraphs', 'isActive', 'updatedAt']) &&
+      isStringInRange(data.sectionTitle, 1, 80) &&
+      data.paragraphs is list &&
+      data.paragraphs.size() >= 1 &&
+      data.paragraphs.size() <= 6 &&
+      data.paragraphs[0] is string &&
+      data.paragraphs[0].size() <= 800 &&
+      data.isActive is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidContactContent(data) {
+      return data.keys().hasAll([
+        'sectionTitle', 'subtitle', 'email', 'phone',
+        'cvButtonLabel', 'locationNote', 'isActive', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'sectionTitle', 'subtitle', 'email', 'phone',
+        'cvButtonLabel', 'locationNote', 'isActive', 'updatedAt'
+      ]) &&
+      isStringInRange(data.sectionTitle, 1, 80) &&
+      isStringInRange(data.subtitle, 1, 240) &&
+      isStringInRange(data.email, 3, 160) &&
+      isStringInRange(data.phone, 3, 40) &&
+      isStringInRange(data.cvButtonLabel, 1, 80) &&
+      isStringInRange(data.locationNote, 1, 300) &&
+      data.isActive is bool &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidExperienceItem(data) {
+      return data.keys().hasAll([
+        'role', 'organization', 'period', 'description',
+        'location', 'mapCity', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'role', 'organization', 'period', 'description',
+        'location', 'mapCity', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.role, 1, 140) &&
+      isStringInRange(data.organization, 1, 140) &&
+      isStringInRange(data.period, 1, 140) &&
+      isStringInRange(data.description, 1, 600) &&
+      isStringInRange(data.location, 1, 140) &&
+      isStringInRange(data.mapCity, 1, 80) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidExperienceLocation(data) {
+      return data.keys().hasAll([
+        'name', 'slug', 'subtitle', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'slug', 'subtitle', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.name, 1, 80) &&
+      isValidSlug(data.slug, 80) &&
+      isOptionalString(data.subtitle, 160) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrganizationItem(data) {
+      return data.keys().hasAll([
+        'locationId', 'name', 'slug', 'logo', 'currentRole',
+        'startDate', 'endDate', 'isCurrentlyActive', 'summary',
+        'responsibilities', 'roleTimeline', 'impactMetrics',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'locationId', 'name', 'slug', 'logo', 'currentRole',
+        'startDate', 'endDate', 'isCurrentlyActive', 'summary',
+        'responsibilities', 'roleTimeline', 'impactMetrics',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.locationId) &&
+      isStringInRange(data.name, 1, 140) &&
+      isValidSlug(data.slug, 100) &&
+      isStringInRange(data.logo, 1, 500) &&
+      isStringInRange(data.currentRole, 1, 140) &&
+      isStringInRange(data.startDate, 1, 60) &&
+      isOptionalString(data.endDate, 60) &&
+      data.isCurrentlyActive is bool &&
+      isStringInRange(data.summary, 1, 600) &&
+      isBoundedStringList(data.responsibilities, 12) &&
+      isBoundedRoleTimeline(data.roleTimeline, 12) &&
+      isBoundedImpactMetrics(data.impactMetrics, 4) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrgActivityItem(data) {
+      return data.keys().hasAll([
+        'organizationId', 'title', 'itemType', 'date', 'description',
+        'images', 'toolsAndSkills', 'liveLink', 'isFeatured',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'organizationId', 'title', 'itemType', 'date', 'description',
+        'images', 'toolsAndSkills', 'liveLink', 'isFeatured',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.organizationId) &&
+      isStringInRange(data.title, 1, 140) &&
+      data.itemType is string &&
+      data.itemType in ['Design Sample', 'Event / Camp', 'Course / Training', 'Achievement / Award'] &&
+      isStringInRange(data.date, 1, 60) &&
+      isStringInRange(data.description, 1, 800) &&
+      isBoundedImageList(data.images, 8) &&
+      isBoundedStringList(data.toolsAndSkills, 15) &&
+      isOptionalString(data.liveLink, 500) &&
+      data.isFeatured is bool &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSkillCategory(data) {
+      return data.keys().hasAll([
+        'title', 'icon', 'skills', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'icon', 'skills', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.title, 1, 100) &&
+      isStringInRange(data.icon, 1, 60) &&
+      isBoundedStringList(data.skills, 20) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectItem(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'description', 'tags', 'url',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'title', 'category', 'description', 'tags', 'url',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.title, 1, 140) &&
+      isStringInRange(data.category, 1, 60) &&
+      isStringInRange(data.description, 1, 600) &&
+      isBoundedStringList(data.tags, 12) &&
+      isOptionalString(data.url, 500) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidEducationItem(data) {
+      return data.keys().hasAll([
+        'degree', 'institution', 'details', 'year', 'location',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'degree', 'institution', 'details', 'year', 'location',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.degree, 1, 140) &&
+      isStringInRange(data.institution, 1, 140) &&
+      isStringInRange(data.details, 1, 160) &&
+      isStringInRange(data.year, 1, 40) &&
+      isStringInRange(data.location, 1, 120) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLanguageItem(data) {
+      return data.keys().hasAll([
+        'name', 'proficiency', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'proficiency', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.name, 1, 60) &&
+      isStringInRange(data.proficiency, 1, 120) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInterestItem(data) {
+      return data.keys().hasAll([
+        'label', 'icon', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'label', 'icon', 'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.label, 1, 80) &&
+      isStringInRange(data.icon, 1, 60) &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSocialLink(data) {
+      return data.keys().hasAll([
+        'platform', 'label', 'url', 'icon', 'placement',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'platform', 'label', 'url', 'icon', 'placement',
+        'order', 'isActive', 'createdAt', 'updatedAt'
+      ]) &&
+      isStringInRange(data.platform, 1, 60) &&
+      isStringInRange(data.label, 1, 80) &&
+      isStringInRange(data.url, 1, 500) &&
+      isStringInRange(data.icon, 1, 60) &&
+      data.placement is string &&
+      data.placement in ['all', 'hero-footer', 'contact'] &&
+      isOrderNumber(data.order) &&
+      data.isActive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+      isStringInRange(data.email, 3, 160) &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Singleton Segment Collections (docId == 'main')
+    // -------------------------------------------------------------------------
+    match /site_settings/{docId} {
+      allow get: if docId == 'main' && (resource == null || existing().isActive == true || isAdmin());
+      allow create: if isVerifiedUser() && docId == 'main' && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && docId == 'main' && isValidSiteSettings(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteTitle', 'logoUrl', 'cvPdfUrl', 'footerCopyright', 'footerSubtitle',
+          'showHero', 'showAbout', 'showExperience', 'showSkills', 'showProjects',
+          'showEducation', 'showLanguages', 'showInterests', 'showContact',
+          'showSocialLinks', 'showTerminalLink', 'isActive', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && docId == 'main' && isAdmin();
+    }
+
+    match /hero_content/{docId} {
+      allow get: if docId == 'main' && (resource == null || existing().isActive == true || isAdmin());
+      allow create: if isVerifiedUser() && docId == 'main' && isValidHeroContent(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && docId == 'main' && isValidHeroContent(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'greeting', 'headline', 'description', 'photoUrl', 'photoBadge',
+          'ctaText', 'cvLabel', 'techBadges', 'isActive', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && docId == 'main' && isAdmin();
+    }
+
+    match /about_content/{docId} {
+      allow get: if docId == 'main' && (resource == null || existing().isActive == true || isAdmin());
+      allow create: if isVerifiedUser() && docId == 'main' && isValidAboutContent(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && docId == 'main' && isValidAboutContent(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionTitle', 'paragraphs', 'isActive', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && docId == 'main' && isAdmin();
+    }
+
+    match /contact_content/{docId} {
+      allow get: if docId == 'main' && (resource == null || existing().isActive == true || isAdmin());
+      allow create: if isVerifiedUser() && docId == 'main' && isValidContactContent(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && docId == 'main' && isValidContactContent(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionTitle', 'subtitle', 'email', 'phone',
+          'cvButtonLabel', 'locationNote', 'isActive', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && docId == 'main' && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3-Level Relational Experience & Showcase Collections
+    // -------------------------------------------------------------------------
+    match /experience_locations/{locationId} {
+      allow get: if isValidId(locationId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(locationId) && isValidExperienceLocation(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(locationId) && isValidExperienceLocation(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'slug', 'subtitle', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(locationId) && isAdmin();
+    }
+
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(orgId) && isValidOrganizationItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time &&
+        isAdmin() && existsAfter(/databases/$(database)/documents/experience_locations/$(incoming().locationId));
+      allow update: if isVerifiedUser() && isValidId(orgId) && isValidOrganizationItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && existsAfter(/databases/$(database)/documents/experience_locations/$(incoming().locationId)) && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isCurrentlyActive', 'endDate', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'locationId', 'name', 'slug', 'logo', 'currentRole',
+              'startDate', 'endDate', 'isCurrentlyActive', 'summary',
+              'responsibilities', 'roleTimeline', 'impactMetrics',
+              'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(orgId) && isAdmin();
+    }
+
+    match /org_activities/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidOrgActivityItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time &&
+        isAdmin() && existsAfter(/databases/$(database)/documents/organizations/$(incoming().organizationId));
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidOrgActivityItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && existsAfter(/databases/$(database)/documents/organizations/$(incoming().organizationId)) && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'organizationId', 'title', 'itemType', 'date', 'description',
+              'images', 'toolsAndSkills', 'liveLink', 'isFeatured',
+              'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Dynamic Multi-Item Portfolio Segments
+    // -------------------------------------------------------------------------
+    match /experiences/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidExperienceItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidExperienceItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'role', 'organization', 'period', 'description',
+              'location', 'mapCity', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /skill_categories/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidSkillCategory(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidSkillCategory(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'icon', 'skills', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /projects/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidProjectItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidProjectItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'description', 'tags', 'url', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /education/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidEducationItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidEducationItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'degree', 'institution', 'details', 'year', 'location', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /languages/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidLanguageItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidLanguageItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'proficiency', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /interests/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidInterestItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidInterestItem(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'label', 'icon', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /social_links/{itemId} {
+      allow get: if isValidId(itemId) && (resource == null || existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(itemId) && isValidSocialLink(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(itemId) && isValidSocialLink(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && (
+          isAdmin() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'platform', 'label', 'url', 'icon', 'placement', 'order', 'isActive', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Admin RBAC Collection (Strictly Admin-Only)
+    // -------------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(uid) && isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(uid) && isAdmin();
+    }
+  }
+}

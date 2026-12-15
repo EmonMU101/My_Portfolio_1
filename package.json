@@ -1,0 +1,19 @@
+{
+  "name": "marjoballabani-me",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check script.js && node --check shared/default-portfolio-data.js && node --check shared/firebase-client.js && node --check shared/portfolio-live-sync.js && node --check admin/admin.js && node --check admin/experience-hub.js && node --check experience/showcase.js",
+    "lint": "node --check server.js && node --check script.js && node --check shared/default-portfolio-data.js && node --check shared/firebase-client.js && node --check shared/portfolio-live-sync.js && node --check admin/admin.js && node --check admin/experience-hub.js && node --check experience/showcase.js && npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}

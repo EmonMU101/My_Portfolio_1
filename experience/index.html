@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organization Showcase | Rahad Ahmed Emon</title>
+  <meta name="description" content="Organization case study, role progression timeline, design work samples, and event galleries by Rahad Ahmed Emon." />
+  <link rel="icon" type="image/png" href="/assets/aistudio/logo_9fd1404d.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/experience/showcase.css" />
+</head>
+<body>
+  <header class="sc-topbar">
+    <div class="sc-topbar-inner">
+      <a href="/#experience" class="sc-back-link">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>All Organizations</span>
+      </a>
+      <a href="/" class="sc-brand">
+        <img src="/assets/aistudio/logo_9fd1404d.png" alt="Rahad Ahmed Emon logo" class="sc-brand-logo" />
+        <span>Rahad Ahmed Emon</span>
+      </a>
+      <div class="sc-topbar-actions">
+        <button type="button" class="sc-theme-btn" id="sc-theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
+        <a href="/#contact" class="sc-contact-btn">Get in Touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-main" id="sc-main">
+    <div class="sc-loading" id="sc-loading">
+      <div class="sc-spinner" aria-hidden="true"></div>
+      <p>Loading organization showcase...</p>
+    </div>
+
+    <div class="sc-not-found" id="sc-not-found" hidden>
+      <div class="sc-not-found-card">
+        <span class="sc-eyebrow">404 · Organization Not Found</span>
+        <h1>We couldn't find that organization showcase.</h1>
+        <p>The link may have moved or been updated. Choose an active organization below or return to the main portfolio.</p>
+        <div class="sc-not-found-links" id="sc-not-found-links"></div>
+        <a href="/#experience" class="sc-primary-btn">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          Back to Experience
+        </a>
+      </div>
+    </div>
+
+    <article class="sc-case-study" id="sc-case-study" hidden>
+      <!-- Section 1: Header & Impact Metrics -->
+      <section class="sc-hero-section">
+        <div class="sc-hero-grid">
+          <div class="sc-hero-identity">
+            <div class="sc-org-emblem" id="sc-org-logo"></div>
+            <div class="sc-hero-meta-bar">
+              <span class="sc-location-chip" id="sc-org-location"></span>
+              <span class="sc-status-badge" id="sc-org-status"></span>
+              <span class="sc-date-label" id="sc-org-dates"></span>
+            </div>
+            <h1 class="sc-org-title" id="sc-org-title"></h1>
+            <p class="sc-org-role" id="sc-org-role"></p>
+            <p class="sc-org-summary" id="sc-org-summary"></p>
+          </div>
+        </div>
+
+        <div class="sc-metrics-grid" id="sc-metrics-grid" aria-label="Impact metrics"></div>
+      </section>
+
+      <!-- Section 2: Tabbed Navigation -->
+      <section class="sc-tabs-section">
+        <div class="sc-tablist-wrap">
+          <div class="sc-tablist" role="tablist" aria-label="Organization showcase sections">
+            <button type="button" class="sc-tab active" role="tab" id="tab-btn-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">
+              <i class="fas fa-list-check" aria-hidden="true"></i>
+              <span>Overview &amp; Responsibilities</span>
+            </button>
+            <button type="button" class="sc-tab" role="tab" id="tab-btn-samples" aria-controls="panel-samples" aria-selected="false" data-tab="samples">
+              <i class="fas fa-palette" aria-hidden="true"></i>
+              <span>Work Samples / Portfolio</span>
+              <span class="sc-tab-count" id="count-samples">0</span>
+            </button>
+            <button type="button" class="sc-tab" role="tab" id="tab-btn-events" aria-controls="panel-events" aria-selected="false" data-tab="events">
+              <i class="fas fa-award" aria-hidden="true"></i>
+              <span>Events, Courses &amp; Achievements</span>
+              <span class="sc-tab-count" id="count-events">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Overview & Responsibilities -->
+        <div class="sc-tabpanel" id="panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
+          <div class="sc-overview-grid">
+            <div class="sc-panel-card">
+              <h2 class="sc-block-title">Core Responsibilities</h2>
+              <ul class="sc-resp-list" id="sc-resp-list"></ul>
+            </div>
+
+            <div class="sc-panel-card">
+              <h2 class="sc-block-title">Role Progression Timeline</h2>
+              <ol class="sc-timeline" id="sc-role-timeline"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Work Samples / Portfolio (Masonry Grid + Client CTA) -->
+        <div class="sc-tabpanel" id="panel-samples" role="tabpanel" aria-labelledby="tab-btn-samples" hidden>
+          <div class="sc-masonry-grid" id="sc-samples-grid"></div>
+          <div class="sc-empty-tab" id="sc-samples-empty" hidden>
+            <i class="far fa-images" aria-hidden="true"></i>
+            <h3>No design samples published yet</h3>
+            <p>Add Design Sample entries for this organization from the Admin Dashboard to populate the masonry portfolio.</p>
+          </div>
+
+          <aside class="sc-client-cta" aria-label="Creative collaboration call to action">
+            <div class="sc-client-cta-copy">
+              <span class="sc-eyebrow">Available for Projects</span>
+              <h3>Need similar social media designs or creative work? Let's talk.</h3>
+              <p>From campus campaign systems and posters to digital portals and event visual identities.</p>
+            </div>
+            <a href="/#contact" class="sc-primary-btn">
+              <span>Start a Conversation</span>
+              <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </aside>
+        </div>
+
+        <!-- Tab 3: Events, Courses & Achievements -->
+        <div class="sc-tabpanel" id="panel-events" role="tabpanel" aria-labelledby="tab-btn-events" hidden>
+          <div class="sc-events-list" id="sc-events-list"></div>
+          <div class="sc-empty-tab" id="sc-events-empty" hidden>
+            <i class="far fa-calendar-check" aria-hidden="true"></i>
+            <h3>No events, trainings, or awards logged yet</h3>
+            <p>Add Event / Camp, Course / Training, or Achievement / Award records in the Admin Dashboard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Other Organizations Switcher -->
+      <section class="sc-more-orgs" id="sc-more-orgs" aria-label="Explore other organizations">
+        <div class="sc-more-header">
+          <h2>Explore Other Organizations</h2>
+          <a href="/#experience" class="sc-text-link">View all on homepage <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="sc-more-grid" id="sc-more-grid"></div>
+      </section>
+    </article>
+  </main>
+
+  <!-- Full-Screen Lightbox Viewer -->
+  <div class="sc-lightbox" id="sc-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="sc-lightbox-backdrop" data-lb-close></div>
+    <div class="sc-lightbox-stage">
+      <header class="sc-lightbox-header">
+        <div class="sc-lightbox-heading">
+          <h2 id="lb-title"></h2>
+          <span class="sc-lightbox-counter" id="lb-counter"></span>
+        </div>
+        <button type="button" class="sc-lightbox-close" id="lb-close" aria-label="Close lightbox">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </header>
+      <div class="sc-lightbox-body">
+        <button type="button" class="sc-lb-nav sc-lb-prev" id="lb-prev" aria-label="Previous image">
+          <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <figure class="sc-lightbox-figure">
+          <img id="lb-image" src="" alt="" referrerpolicy="no-referrer" />
+          <figcaption id="lb-caption"></figcaption>
+        </figure>
+        <button type="button" class="sc-lb-nav sc-lb-next" id="lb-next" aria-label="Next image">
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/experience/showcase.js"></script>
+</body>
+</html>

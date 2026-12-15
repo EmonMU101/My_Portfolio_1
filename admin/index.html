@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Rahad Ahmed Emon Portfolio</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/assets/aistudio/logo_9fd1404d.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- Auth Loading State -->
+  <div id="auth-loading" class="auth-screen">
+    <div class="auth-card">
+      <img src="/assets/aistudio/logo_9fd1404d.png" alt="Rahad Ahmed Emon Logo" class="auth-logo" />
+      <h1 class="auth-title">Checking Admin Session</h1>
+      <p class="auth-subtitle">Verifying your Google credentials and permissions...</p>
+      <div class="auth-spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Sign-In Gate (Unauthenticated) -->
+  <div id="auth-gate" class="auth-screen" hidden>
+    <div class="auth-card">
+      <img src="/assets/aistudio/logo_9fd1404d.png" alt="Rahad Ahmed Emon Logo" class="auth-logo" />
+      <h1 class="auth-title">Portfolio Admin Console</h1>
+      <p class="auth-subtitle">Sign in with your authorized administrator Google account to manage content, visibility, and projects across your live portfolio.</p>
+      <div id="auth-error-banner" class="alert-banner alert-error" hidden></div>
+      <button type="button" id="google-signin-btn" class="btn btn-primary btn-full">
+        <i class="fa-brands fa-google" aria-hidden="true"></i>
+        <span>Sign in with Google</span>
+      </button>
+      <div class="auth-footer-links">
+        <a href="/" class="text-link">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Back to Live Portfolio</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access Denied Screen (Signed in as Non-Admin) -->
+  <div id="access-denied" class="auth-screen" hidden>
+    <div class="auth-card">
+      <img src="/assets/aistudio/logo_9fd1404d.png" alt="Rahad Ahmed Emon Logo" class="auth-logo" />
+      <h1 class="auth-title">Admin Access Required</h1>
+      <p class="auth-subtitle">
+        Signed in as <strong id="denied-user-email"></strong>, which does not have administrator privileges for this portfolio.
+      </p>
+      <div class="auth-actions-row">
+        <button type="button" id="denied-signout-btn" class="btn btn-primary">Sign out &amp; Switch Account</button>
+        <a href="/" class="btn btn-secondary">Return to Portfolio</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Workspace -->
+  <div id="admin-app" class="admin-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <aside id="admin-sidebar" class="sidebar" aria-label="Admin navigation">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-lockup" title="View Live Portfolio">
+          <img src="/assets/aistudio/logo_9fd1404d.png" alt="Portfolio Logo" class="brand-logo" />
+          <span class="brand-name">Portfolio Admin</span>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-account">
+          <span id="admin-email-label" class="admin-email-text"></span>
+          <button type="button" id="signout-btn" class="text-link danger-link">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="sidebar-open-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span class="breadcrumb-root">Admin</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span id="breadcrumb-current" class="breadcrumb-current">Overview</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="refresh-data-btn" class="btn btn-ghost" title="Reload from Firestore">
+            <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+            <span>Refresh</span>
+          </button>
+          <button type="button" id="admin-theme-toggle" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle color theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <span>View Live Site</span>
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+        </div>
+      </header>
+
+      <main id="admin-main" class="main-viewport"></main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Item Modal -->
+  <div id="item-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="item-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="item-modal-title" class="modal-title">Add Entry</h2>
+        <button type="button" id="item-modal-close" class="icon-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="item-modal-form" class="modal-body" novalidate>
+        <div id="item-modal-errors" class="alert-banner alert-error" hidden></div>
+        <div id="item-modal-fields" class="form-grid"></div>
+        <div class="modal-footer">
+          <button type="button" id="item-modal-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="item-modal-submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Dialog -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Confirm Deletion</h2>
+        <button type="button" id="delete-modal-close" class="icon-btn" aria-label="Close confirmation dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-copy">
+          Are you sure you want to permanently remove <strong id="delete-item-name"></strong>? This action immediately removes it from your live site and cannot be undone.
+        </p>
+        <div class="modal-footer">
+          <button type="button" id="delete-modal-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="delete-modal-confirm" class="btn btn-danger">Delete Permanently</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>
