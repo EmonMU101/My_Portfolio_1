@@ -100,10 +100,10 @@ test('blocks access to server, package, and security specification files', async
   }
 });
 
-test('serves SVG fallbacks for missing portfolio icons', async () => {
+test('serves SVG fallbacks and static hero icons for portfolio', async () => {
   const srv = await startTestServer();
   try {
-    for (const img of ['arrow.png', 'cv-icon.svg', 'pirat.png']) {
+    for (const img of ['arrow.svg', 'arrow.png', 'cv-icon.svg', 'pirat.png']) {
       const res = await fetch(`${srv.baseUrl}/image/${img}`);
       assert.equal(res.status, 200, `expected 200 for ${img}`);
       assert.match(res.headers.get('content-type') || '', /image\/svg\+xml/);
@@ -148,12 +148,14 @@ test('serves dedicated /experience/:slug showcase page, new JS modules, artwork,
   }
 });
 
-test('mirrors logo, hero portrait, and CV into root /assets/aistudio for static hosts like Netlify', async () => {
+test('includes all static portfolio assets on disk for static hosts like Netlify', async () => {
   const fs = await import('node:fs');
   for (const relPath of [
     'assets/aistudio/logo_9fd1404d.png',
     'assets/aistudio/image_29c9d50c.png',
     'assets/aistudio/Rahad_Ahmed_Emon_Refined_CV_615e769a.pdf',
+    'image/cv-icon.svg',
+    'image/arrow.svg',
     'netlify.toml',
   ]) {
     assert.equal(fs.existsSync(relPath), true, `expected ${relPath} to exist for static Netlify hosting`);
